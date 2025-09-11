@@ -2,7 +2,7 @@ __pycache__
 *.pyc
 test.db
 .venv/
-/app.env
+/.env
 /.coverage
 /htmlcov/
 /coverage.xml

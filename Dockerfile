@@ -36,6 +36,12 @@ WORKDIR /app
  
 # Copy application code
 COPY --chown=appuser:appuser . .
+
+# Copy code
+COPY . /app
+
+# Recopile static files
+RUN python manage.py collectstatic --noinput
  
 # Set environment variables to optimize Python
 ENV PYTHONDONTWRITEBYTECODE=1

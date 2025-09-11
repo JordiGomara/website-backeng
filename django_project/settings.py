@@ -10,6 +10,7 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/4.0/ref/settings/
 """
 import os
+import sys
 
 from pathlib import Path
 
@@ -40,10 +41,12 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+	'whitenoise.runserver_nostatic'
 ]
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    "whitenoise.middleware.WhiteNoiseMiddleware",
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -124,7 +127,22 @@ USE_TZ = True
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/4.0/howto/static-files/
 
-STATIC_URL = 'static/'
+APP_URL = ""
+APP_URL = os.getenv("APP_URL", APP_URL)
+APP_URL = APP_URL if APP_URL[-1:] == "/" else APP_URL + "/"
+APP_ROOT = os.getenv("APP_PATH", BASE_DIR)
+
+STATIC_URL = APP_URL + "static/"
+STATIC_URL = os.getenv("STATIC_URL", STATIC_URL)
+STATIC_ROOT = os.path.join(APP_ROOT, "static")
+STATIC_ROOT = os.getenv("STATIC_ROOT", STATIC_ROOT)
+
+STATICFILES_STORAGE = "whitenoise.storage.CompressedManifestStaticFilesStorage"
+
+RUNNING_PYTEST = "pytest" in sys.modules
+
+if RUNNING_PYTEST:
+    STATICFILES_STORAGE = "django.contrib.staticfiles.storage.StaticFilesStorage"
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/4.0/ref/settings/#default-auto-field
